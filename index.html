@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1a73e8">
+<title>hHH</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: sans-serif; background: #f1f3f4; }
+  header { background: #1a73e8; color: #fff; padding: 16px; font-size: 20px; font-weight: bold; }
+  .box { display: flex; gap: 8px; padding: 12px; }
+  input { flex: 1; padding: 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; }
+  button { padding: 12px 16px; font-size: 16px; border: 0; border-radius: 8px; background: #1a73e8; color: #fff; }
+  ul { list-style: none; margin: 0; padding: 0 12px; }
+  li { display: flex; justify-content: space-between; align-items: center; background: #fff; margin-bottom: 8px; padding: 12px; border-radius: 8px; }
+  li.done span { text-decoration: line-through; color: #999; }
+  li button { background: #d93025; padding: 6px 10px; }
+</style>
+</head>
+<body>
+<header>hHH</header>
+<div class="box">
+  <input id="in" placeholder="Nhập việc cần làm...">
+  <button onclick="add()">Thêm</button>
+</div>
+<ul id="list"></ul>
+<script>
+let items = [];
+try { items = JSON.parse(localStorage.getItem('hhh') || '[]'); } catch (e) {}
+
+function save() { try { localStorage.setItem('hhh', JSON.stringify(items)); } catch (e) {} }
+
+function render() {
+  const ul = document.getElementById('list');
+  ul.innerHTML = '';
+  items.forEach((it, i) => {
+    const li = document.createElement('li');
+    if (it.done) li.className = 'done';
+    const sp = document.createElement('span');
+    sp.textContent = it.text;
+    sp.onclick = () => { it.done = !it.done; save(); render(); };
+    const del = document.createElement('button');
+    del.textContent = 'Xóa';
+    del.onclick = () => { items.splice(i, 1); save(); render(); };
+    li.append(sp, del);
+    ul.appendChild(li);
+  });
+}
+
+function add() {
+  const inp = document.getElementById('in');
+  const t = inp.value.trim();
+  if (!t) return;
+  items.push({ text: t, done: false });
+  inp.value = '';
+  save(); render();
+}
+
+document.getElementById('in').addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
+render();
+</script>
+</body>
+</html>
